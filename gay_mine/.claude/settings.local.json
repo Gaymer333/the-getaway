@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yarn create *)",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(grep -iE '\\\\.\\(png|jpg|jpeg\\)$')",
+      "Read(//Users/peterandresen/Library/Application Support/**)",
+      "Read(//Users/peterandresen/Documents/**)"
+    ]
+  }
+}

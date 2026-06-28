@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real or Fake?</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0d0d1a;
+      --card: #14142a;
+      --text: #f0f0ff;
+      --muted: #666880;
+      --real: #69ff47;
+      --fake: #ff1744;
+      --accent: #e040fb;
+      --accent2: #00e5ff;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* ---- PARTICLES ---- */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ---- PROGRESS ---- */
+    #progressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #1a1a35;
+      z-index: 20;
+    }
+
+    #progressFill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.5s ease;
+    }
+
+    #counter {
+      position: fixed;
+      top: 16px;
+      right: 24px;
+      z-index: 20;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+
+    #categoryBadge {
+      position: fixed;
+      top: 16px;
+      left: 24px;
+      z-index: 20;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px solid #2a2a50;
+      color: var(--muted);
+      background: #12122a;
+      transition: all 0.3s;
+    }
+
+    /* ---- CLICK HINT ---- */
+    #hint {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      opacity: 0.6;
+      z-index: 20;
+      animation: hint-pulse 2.5s infinite;
+    }
+
+    @keyframes hint-pulse {
+
+      0%,
+      100% {
+        opacity: 0.4
+      }
+
+      50% {
+        opacity: 0.9
+      }
+    }
+
+    /* ---- MAIN CARD ---- */
+    #card {
+      position: relative;
+      z-index: 10;
+      width: min(820px, 90vw);
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 56px 60px;
+      border-radius: 28px;
+      border: 1.5px solid #2a2a50;
+      background: var(--card);
+      box-shadow: 0 12px 60px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.5s, box-shadow 0.5s, background 0.5s;
+    }
+
+    #card.is-real {
+      border-color: rgba(105, 255, 71, 0.5);
+      box-shadow: 0 12px 60px rgba(105, 255, 71, 0.12), 0 0 0 1px rgba(105, 255, 71, 0.15);
+      background: linear-gradient(160deg, #14142a 60%, rgba(105, 255, 71, 0.06));
+    }
+
+    #card.is-fake {
+      border-color: rgba(255, 23, 68, 0.5);
+      box-shadow: 0 12px 60px rgba(255, 23, 68, 0.12), 0 0 0 1px rgba(255, 23, 68, 0.15);
+      background: linear-gradient(160deg, #14142a 60%, rgba(255, 23, 68, 0.06));
+    }
+
+    /* word */
+    #wordWrap {
+      transition: transform 0.4s, opacity 0.4s;
+    }
+
+    #word {
+      font-size: clamp(2.6rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+
+    #romanisation {
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      color: var(--muted);
+      margin-top: 10px;
+      font-style: italic;
+      min-height: 1.6rem;
+    }
+
+    /* verdict reveal */
+    #reveal {
+      margin-top: 32px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    #reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    #verdictRow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #verdictIcon {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+    }
+
+    #verdictText {
+      font-size: clamp(1.5rem, 4vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    #verdictText.real {
+      color: var(--real);
+    }
+
+    #verdictText.fake {
+      color: var(--fake);
+    }
+
+    #meaning {
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: #ccd;
+      max-width: 600px;
+      line-height: 1.5;
+      padding: 14px 22px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    #trapBadge {
+      display: none;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: rgba(255, 152, 0, 0.15);
+      border: 1.5px solid #ff9800;
+      color: #ff9800;
+    }
+
+    #trapBadge.show {
+      display: inline-block;
+    }
+
+    /* ---- DIVIDER ---- */
+    #divider {
+      width: 60px;
+      height: 2px;
+      border-radius: 2px;
+      background: #2a2a50;
+      margin: 20px 0;
+      transition: background 0.5s;
+    }
+
+    #card.is-real #divider {
+      background: rgba(105, 255, 71, 0.3);
+    }
+
+    #card.is-fake #divider {
+      background: rgba(255, 23, 68, 0.3);
+    }
+
+    /* ---- INTRO OVERLAY ---- */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      gap: 10px;
+      transition: opacity 0.5s;
+      cursor: pointer;
+    }
+
+    #intro.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #intro .i-badge {
+      font-size: 5rem;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-14px)
+      }
+    }
+
+    #intro h1 {
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--real), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    #intro p {
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      text-align: center;
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    #intro .start-hint {
+      margin-top: 28px;
+      padding: 16px 44px;
+      border-radius: 50px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 1px;
+      animation: glow 2s infinite;
+    }
+
+    @keyframes glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(224, 64, 251, 0.4)
+      }
+
+      50% {
+        box-shadow: 0 0 20px 6px rgba(224, 64, 251, 0.15)
+      }
+    }
+
+    /* ---- END OVERLAY ---- */
+    #endOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      gap: 14px;
+      text-align: center;
+    }
+
+    #endOverlay.show {
+      display: flex;
+    }
+
+    #endOverlay .e-icon {
+      font-size: 5rem;
+    }
+
+    #endOverlay h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #endOverlay p {
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    .btn-restart {
+      margin-top: 14px;
+      padding: 14px 40px;
+      border-radius: 50px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="particles"></canvas>
+  <div id="progressBar">
+    <div id="progressFill" style="width:0%"></div>
+  </div>
+  <div id="counter"></div>
+  <div id="categoryBadge"></div>
+  <div id="hint">click anywhere to continue</div>
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="i-badge">🤔</div>
+    <h1>Real or Fake?</h1>
+    <p>Everyone votes with their flags.<br>Then we find out the truth.</p>
+    <button class="start-hint" onclick="startGame(event)">Let's Play ▶</button>
+  </div>
+
+  <!-- END -->
+  <div id="endOverlay">
+    <div class="e-icon">🎉</div>
+    <h2>That's all the words!</h2>
+    <p>Hope you learned something weird today.</p>
+    <button class="btn-restart" onclick="restartGame()">Play Again 🔄</button>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div id="card">
+    <div id="wordWrap">
+      <div id="word"></div>
+      <div id="romanisation"></div>
+    </div>
+    <div id="divider"></div>
+    <div id="reveal">
+      <div id="verdictRow">
+        <span id="verdictIcon"></span>
+        <span id="verdictText"></span>
+      </div>
+      <span id="trapBadge">⚠️ TRAP — sounds fake, is real!</span>
+      <div id="meaning"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== DATA =====================
+    const WORDS = [
+      // --- ENGLISH ---
+      { word: "Borborygmus", romanisation: null, real: true, meaning: "The rumbling sound your stomach makes", category: "English" },
+      { word: "Callipygian", romanisation: null, real: true, meaning: "Having a well-shaped butt", category: "English" },
+      { word: "Gardyloo", romanisation: null, real: true, meaning: "Old Scottish warning before throwing waste from a window", category: "English" },
+      { word: "Flibbertigibbet", romanisation: null, real: true, meaning: "A gossipy, flighty person", category: "English" },
+      { word: "Snollygoster", romanisation: null, real: true, meaning: "A politician who acts only for personal gain", category: "English" },
+      { word: "Lollygag", romanisation: null, real: true, meaning: "To dawdle or waste time", category: "English" },
+      { word: "Absquatulate", romanisation: null, real: true, meaning: "To leave somewhere abruptly", category: "English" },
+      { word: "Frumple", romanisation: null, real: false, meaning: null, category: "English" },
+      { word: "Blurtle", romanisation: null, real: false, meaning: null, category: "English" },
+      { word: "Snazzle", romanisation: null, real: false, meaning: null, category: "English" },
+      { word: "Grumption", romanisation: null, real: false, meaning: null, category: "English" },
+      { word: "Plonkify", romanisation: null, real: false, meaning: null, category: "English" },
+
+      // --- KOREAN ---
+      { word: "눈치", romanisation: "nunchi", real: true, meaning: "The ability to read a room or situation", category: "Korean" },
+      { word: "답답하다", romanisation: "dapdapada", real: true, meaning: "Frustrated when nothing moves forward", category: "Korean" },
+      { word: "손발이 오그라들다", romanisation: "sonbari ogradeulda", real: true, meaning: "So cringe your hands and feet curl up", category: "Korean" },
+      { word: "얼굴이 두껍다", romanisation: "eolguri dukkeopda", real: true, meaning: "Having a thick face — shameless", category: "Korean" },
+      { word: "빨리빨리", romanisation: "ppalli ppalli", real: true, meaning: "The Korean culture of doing everything fast", category: "Korean" },
+      { word: "눈꼽", romanisation: "nunkop", real: true, meaning: "Eye crust — sleep in your eyes", category: "Korean" },
+      { word: "손맛", romanisation: "sonmat", real: true, meaning: "The taste that comes from someone's hands when cooking", category: "Korean", trap: true },
+      { word: "김칫국", romanisation: "kimchiguk", real: true, meaning: "Counting your chickens before they hatch", category: "Korean" },
+      { word: "한", romanisation: "Han", real: true, meaning: "Collective feeling of sorrow, resentment, and hope", category: "Korean" },
+      { word: "기분치", romanisation: "gibunchi", real: false, meaning: null, category: "Korean" },
+      { word: "말짱", romanisation: "maljjang", real: false, meaning: null, category: "Korean" },
+      { word: "눈바람", romanisation: "nunbaram", real: false, meaning: null, category: "Korean" },
+      { word: "배짱미", romanisation: "baejanmi", real: false, meaning: null, category: "Korean" },
+      { word: "피곤치", romanisation: "pigonchi", real: false, meaning: null, category: "Korean" },
+
+      // --- WILD CARDS ---
+      { word: "Petrichor", romanisation: null, real: true, meaning: "The smell of rain on dry earth", category: "Wild Card" },
+      { word: "Sonder", romanisation: null, real: true, meaning: "The realization that every stranger has a life as complex as yours", category: "Wild Card" },
+      { word: "식혜", romanisation: "sikhye", real: true, meaning: "Sweet Korean rice drink", category: "Wild Card" },
+    ];
+
+    const CAT_COLORS = {
+      "English": { border: "rgba(0,229,255,0.5)", text: "#00e5ff", bg: "rgba(0,229,255,0.07)" },
+      "Korean": { border: "rgba(224,64,251,0.5)", text: "#e040fb", bg: "rgba(224,64,251,0.07)" },
+      "Wild Card": { border: "rgba(255,152,0,0.5)", text: "#ff9800", bg: "rgba(255,152,0,0.07)" },
+    };
+
+    const CAT_EMOJI = { "English": "🇬🇧", "Korean": "🇰🇷", "Wild Card": "🃏" };
+
+    // Shuffle once on page load (Fisher-Yates)
+    for (let i = WORDS.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [WORDS[i], WORDS[j]] = [WORDS[j], WORDS[i]];
+    }
+
+    // ===================== STATE =====================
+    let idx = 0;
+    let phase = 'word'; // 'word' | 'reveal'
+    let started = false;
+
+    // ===================== PARTICLES =====================
+    (function () {
+      const c = document.getElementById('particles'), ctx = c.getContext('2d');
+      let W, H, stars = [];
+      const resize = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+      const mk = () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + 0.2, a: Math.random(), s: Math.random() * 0.003 + 0.001 });
+      const init = () => { stars = Array.from({ length: 100 }, mk); };
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        stars.forEach(s => {
+          s.a += s.s;
+          ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(s.a));
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+      resize(); init(); draw();
+      window.addEventListener('resize', () => { resize(); init(); });
+    })();
+
+    // ===================== GAME =====================
+    function startGame(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('intro').classList.add('gone');
+      started = true;
+      idx = 0; phase = 'word';
+      showWord();
+    }
+
+    function restartGame() {
+      document.getElementById('endOverlay').classList.remove('show');
+      idx = 0; phase = 'word';
+      showWord();
+    }
+
+    function advance() {
+      if (!started) return;
+      if (phase === 'word') {
+        showReveal();
+      } else {
+        // next word
+        idx++;
+        if (idx >= WORDS.length) {
+          showEnd();
+        } else {
+          phase = 'word';
+          transitionToNext();
+        }
+      }
+    }
+
+    function showWord() {
+      const w = WORDS[idx];
+      const card = document.getElementById('card');
+
+      card.className = ''; // clear real/fake
+      document.getElementById('reveal').classList.remove('show');
+
+      document.getElementById('word').textContent = w.word;
+      document.getElementById('romanisation').textContent = w.romanisation ? `(${w.romanisation})` : '';
+
+      // category badge
+      const badge = document.getElementById('categoryBadge');
+      const c = CAT_COLORS[w.category];
+      badge.textContent = `${CAT_EMOJI[w.category]} ${w.category}`;
+      badge.style.borderColor = c.border;
+      badge.style.color = c.text;
+      badge.style.background = c.bg;
+
+      // counter
+      document.getElementById('counter').textContent = `${idx + 1} / ${WORDS.length}`;
+
+      // progress
+      document.getElementById('progressFill').style.width = `${(idx / WORDS.length) * 100}%`;
+
+      // hint
+      document.getElementById('hint').textContent = 'click anywhere to reveal';
+
+      phase = 'word';
+    }
+
+    function showReveal() {
+      const w = WORDS[idx];
+      const card = document.getElementById('card');
+
+      card.classList.add(w.real ? 'is-real' : 'is-fake');
+
+      document.getElementById('verdictIcon').textContent = w.real ? '✅' : '❌';
+      const vt = document.getElementById('verdictText');
+      vt.textContent = w.real ? 'REAL' : 'FAKE';
+      vt.className = w.real ? 'real' : 'fake';
+
+      const trap = document.getElementById('trapBadge');
+      trap.className = w.trap ? 'show' : '';
+
+      const meaningEl = document.getElementById('meaning');
+      if (w.real && w.meaning) {
+        meaningEl.textContent = w.meaning;
+        meaningEl.style.display = '';
+      } else {
+        meaningEl.style.display = 'none';
+      }
+
+      document.getElementById('reveal').classList.add('show');
+      document.getElementById('hint').textContent = idx < WORDS.length - 1 ? 'click anywhere for next word' : 'click anywhere to finish';
+
+      if (w.real) spawnConfetti(14);
+
+      phase = 'reveal';
+    }
+
+    function transitionToNext() {
+      const wrap = document.getElementById('wordWrap');
+      const rev = document.getElementById('reveal');
+      // quick fade out then in
+      wrap.style.transition = 'opacity 0.2s, transform 0.2s';
+      rev.style.transition = 'opacity 0.2s';
+      wrap.style.opacity = '0'; wrap.style.transform = 'translateY(-10px)';
+      rev.style.opacity = '0';
+      setTimeout(() => {
+        showWord();
+        wrap.style.opacity = '0'; wrap.style.transform = 'translateY(10px)';
+        // force reflow
+        wrap.getBoundingClientRect();
+        wrap.style.transition = 'opacity 0.35s, transform 0.35s';
+        wrap.style.opacity = '1'; wrap.style.transform = 'translateY(0)';
+        rev.style.transition = '';
+        rev.style.opacity = '';  // clear inline override so CSS class takes control again
+      }, 200);
+    }
+
+    function showEnd() {
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('endOverlay').classList.add('show');
+      spawnConfetti(60);
+    }
+
+    // ===================== CONFETTI =====================
+    function spawnConfetti(n) {
+      const colors = ['#69ff47', '#00e5ff', '#e040fb', '#ff9800', '#ffea00', '#ff1744'];
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement('div');
+        el.style.cssText = `
+      position:fixed; pointer-events:none; z-index:999;
+      left:${Math.random() * 100}vw; top:-20px;
+      width:${7 + Math.random() * 9}px; height:${7 + Math.random() * 9}px;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+      animation: fall ${1.6 + Math.random() * 2.2}s ${Math.random() * 0.5}s linear forwards;
+    `;
+        document.body.appendChild(el);
+        el.addEventListener('animationend', () => el.remove());
+      }
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `@keyframes fall {
+  0%   { transform: translateY(0) rotate(0deg); opacity:1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+}`;
+    document.head.appendChild(style);
+
+    // ===================== INPUT =====================
+    document.body.addEventListener('click', advance);
+    document.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') advance();
+    });
+  </script>
+</body>
+
+</html>

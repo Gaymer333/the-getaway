@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "name": "Level 1",
+    "description": "This is the first level of the game.",
+    "start": {
+      "x": 0,
+      "y": 0
+    },
+    "shop": {
+      "x": 8,
+      "y": 0
+    }
+  },
+  "tiles": [
+    [
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path"
+    ],
+    [
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field"
+    ],
+    [
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field"
+    ],
+    [
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field"
+    ],
+    [
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field"
+    ],
+    [
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field"
+    ],
+    [
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field"
+    ],
+    [
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field",
+      "field",
+      "path",
+      "field"
+    ],
+    [
+      "field",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "path",
+      "field"
+    ],
+    [
+      "empty",
+      "field",
+      "field",
+      "field",
+      "field",
+      "field",
+      "field",
+      "field",
+      "empty"
+    ]
+  ]
+}
